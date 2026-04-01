@@ -1,0 +1,35 @@
+# VQ semantic ID training config
+
+data:
+  processed_dir: "data/processed/beauty"
+  output_dir: "outputs/vq"
+
+vq:
+  num_facets: 4
+  codebook_size: 256
+  code_dim: 64
+  input_dim: 384
+  encoder_hidden: [512, 512]
+  decoder_hidden: [512, 512]
+  commitment_weight: 0.25
+  use_ema: true
+  ema_decay: 0.95
+  usage_loss_weight: 0.2
+  assignment_temp: 0.15
+
+  epochs: 200
+  batch_size: 64
+  lr: 0.0005
+  weight_decay: 0.0001
+
+  log_interval: 50
+  save_interval: 10
+
+  # Anti-collapse controls
+  dead_code_warmup: 5
+  dead_code_reset_interval: 5
+  dead_code_threshold: 2
+  min_usage_for_best: 0.05
+
+seed: 42
+device: "cuda"

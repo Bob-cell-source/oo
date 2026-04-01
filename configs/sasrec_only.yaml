@@ -1,0 +1,70 @@
+# SASRec仅ID分支配置（用于消融实验）
+
+# ==================== 数据路径 ====================
+data:
+  raw_dir: "data"
+  processed_dir: "data/processed/beauty"
+  output_dir: "outputs/sasrec_only"
+  
+  # 原始数据文件名
+  interactions_file: "reviews_Office_Products.json"
+  meta_file: "meta_Office_Products.json"
+  
+  # 预处理参数
+  min_rating: 0
+  k_core: 5
+  max_len: 20
+  
+  # 不需要评论
+  review_strategy: "interaction_only"
+
+# ==================== VQ预训练 ====================
+# ID-only不需要VQ，这部分可以跳过
+vq:
+  checkpoint_dir: "outputs/vq"  # 保留路径以防代码需要
+
+# ==================== 推荐模型 ====================
+model:
+  # 【关键】仅使用ID分支
+  variant: "sasrec_only"
+  
+  # SASRec参数
+  d_model: 128
+  sasrec_layers: 2
+  sasrec_heads: 2
+  dropout: 0.2
+  
+  # 以下参数对sasrec_only无效，但保留以保持配置完整性
+  num_queries: 4
+  semantic_score: "gated"
+  lambda_fusion: 0.0  # 无语义分支
+  use_learned_gate: false
+  lambda_align: 0.0
+  lambda_div: 0.0
+  tau: 0.07
+
+# ==================== 训练参数 ====================
+training:
+  epochs: 50
+  batch_size: 256
+  lr: 0.001
+  weight_decay: 0.0
+  grad_clip: 1.0
+  
+  # 日志
+  log_interval: 50
+  eval_interval: 1
+  save_interval: 5
+  
+  # 负采样
+  num_neg: 1
+
+# ==================== 评估参数 ====================
+evaluation:
+  metrics: ['ndcg', 'hit', 'mrr']
+  topk: [1, 5, 10, 20]
+  
+# ==================== 其他 ====================
+seed: 42
+device: "cuda"
+num_workers: 0

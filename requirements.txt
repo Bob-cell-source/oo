@@ -1,0 +1,20 @@
+# Core dependencies
+torch>=2.0.0
+numpy>=1.24.0
+pandas>=2.0.0
+tqdm>=4.65.0
+pyyaml>=6.0
+
+# Text encoding
+transformers>=4.30.0
+sentence-transformers>=2.2.0
+
+# Optional: for hard negative mining
+# faiss-cpu>=1.7.4
+# faiss-gpu>=1.7.4  # if using GPU
+
+# Logging and visualization
+tensorboard>=2.13.0
+
+# Testing
+pytest>=7.3.0

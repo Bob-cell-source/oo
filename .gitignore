@@ -1,0 +1,78 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test / tooling cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local environment files
+.env
+.env.*
+
+# Model checkpoints / tensor artifacts
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.safetensors
+
+# Experiment outputs
+outputs/
+runs/
+tensorboard/
+wandb/
+
+# Processed data and local dataset caches
+data/processed/
+data/*/processed_data.pkl
+data/*/stats.json
+data/*/train.txt
+data/*/valid.txt
+data/*/test.txt
+data/*/user_mapping.json
+data/*/item_mapping.json
+data/*/user_sequences.json
+data/beauty/
+data/office_5core/
+
+# Raw / downloaded datasets
+data/*.gz
+data/*.zip
+data/*.json
+data/*.txt
+
+# Local analysis / temporary files
+tmp/
+temp/
+*.tmp
