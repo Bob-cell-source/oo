@@ -100,28 +100,32 @@ def batch_get_ranks(
 ) -> np.ndarray:
     """
     批量获取目标item的排名
-    
+
     Args:
         scores: [batch_size, num_candidates] 分数矩阵
         target_indices: [batch_size] 每个样本的目标索引，默认为0
-    
+
     Returns:
-        [batch_size] 排名数组
+        [batch_size] 排名数组 (0-indexed)
     """
     batch_size = scores.shape[0]
-    
+
     if target_indices is None:
         target_indices = torch.zeros(batch_size, dtype=torch.long, device=scores.device)
-    
+
     # 降序排序
     sorted_indices = torch.argsort(scores, dim=1, descending=True)
-    
-    ranks = []
-    for i in range(batch_size):
-        rank = (sorted_indices[i] == target_indices[i]).nonzero(as_tuple=True)[0].item()
-        ranks.append(rank)
-    
-    return np.array(ranks)
+
+    # Vectorized: 在 sorted_indices 中找 target_indices 的位置
+    # 构造 [batch_size, num_candidates] 的布尔掩码
+    # mask[i, j] = True 表示 sorted_indices[i, j] == target_indices[i]
+    target_expanded = target_indices.unsqueeze(1)  # [batch_size, 1]
+    mask = (sorted_indices == target_expanded)  # [batch_size, num_candidates]
+
+    # argmax(dim=1) 找到第一个 True 的位置（排名）
+    ranks = mask.long().argmax(dim=1)  # [batch_size]
+
+    return ranks.cpu().numpy()
 
 
 def compute_codebook_usage(

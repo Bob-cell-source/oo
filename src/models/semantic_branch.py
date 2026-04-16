@@ -195,9 +195,8 @@ class SemanticMatcher(nn.Module):
             dropout: dropout率
         """
         super().__init__()
-        
+
         self.num_queries = num_queries
-        self.num_facets = num_facets
         self.code_dim = code_dim
         self.score_type = score_type
         

@@ -258,3 +258,6 @@ MIT License
   year={2024}
 }
 ```
+python -m src.train_opq --config configs/opq_office_semantic_mid.yaml
+  python -m src.train_rec --config configs/opq_office_semantic_mid.yaml
+  python -m src.evaluate --config configs/opq_office_semantic_mid.yaml --split test --eval_mode full

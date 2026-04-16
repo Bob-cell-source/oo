@@ -1,0 +1,71 @@
+# Ablation 2.5 (Beauty true, paper-style k=5): tuned semantic mid baseline
+
+data:
+  raw_dir: "data"
+  processed_dir: "data/processed/beauty_true"
+  output_dir: "outputs/ablation_beauty_true_semantic_mid_paper_k5_tuned"
+  interactions_file: "reviews_Beauty.json.gz"
+  meta_file: "meta_Beauty.json.gz"
+  min_rating: 0
+  k_core: 5
+  max_len: 50
+  review_strategy: "interaction_only"
+
+embedding:
+  model_name: "BAAI/bge-base-en-v1.5"
+  batch_size: 64
+  max_text_length: 256
+  device: "cuda"
+
+vq:
+  checkpoint_dir: "outputs/vq_beauty_true_bge_base"
+  num_facets: 4
+  codebook_size: 256
+  code_dim: 64
+  encoder_hidden: [512, 512]
+  decoder_hidden: [512, 512]
+  commitment_weight: 0.25
+  use_ema: true
+  ema_decay: 0.99
+  epochs: 100
+  batch_size: 256
+  lr: 0.001
+  weight_decay: 0.0001
+
+model:
+  variant: "full"
+  d_model: 128
+  sasrec_layers: 2
+  sasrec_heads: 2
+  dropout: 0.2
+  num_queries: 4
+  semantic_score: "gated"
+  lambda_fusion: 0.1
+  use_learned_gate: false
+  lambda_align: 0.0
+  lambda_div: 0.0
+  tau: 0.07
+
+training:
+  epochs: 50
+  batch_size: 256
+  lr: 0.001
+  weight_decay: 0.0
+  grad_clip: 1.0
+  num_negatives: 100
+  patience: 10
+  min_delta: 0.0001
+  use_amp: false
+  log_interval: 100
+  eval_interval: 1
+
+evaluation:
+  mode: "sampled"
+  num_neg_samples: 99
+  exclude_history_in_full_ranking: true
+  rerank_topk: 200
+  topk: [10, 20]
+
+seed: 42
+device: "cuda"
+num_workers: 4

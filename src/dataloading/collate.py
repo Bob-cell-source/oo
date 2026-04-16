@@ -137,41 +137,73 @@ class CollateWithReviews:
     """
     带评论embedding的collate函数封装类
     """
-    
+
     def __init__(
         self,
         review_embeddings: torch.Tensor,
+        review_item_ids: Optional[torch.Tensor] = None,
         max_reviews: int = 50
     ):
         """
         Args:
             review_embeddings: [num_reviews, emb_dim]
+            review_item_ids: [num_reviews] item ID for each review
             max_reviews: 每个样本最大评论数
         """
         self.review_embeddings = review_embeddings
+        self.review_item_ids = review_item_ids
         self.max_reviews = max_reviews
         self.emb_dim = review_embeddings.shape[1]
-    
+
     def __call__(self, batch: List[Dict]) -> Dict[str, torch.Tensor]:
         """
         处理batch并添加评论embedding
         """
         # 基础collate
         result = seq_rec_collate_fn(batch, self.max_reviews)
-        
+
         batch_size = len(batch)
-        
+        seq_len = result['history_seqs'].shape[1]
+
         # 获取评论embedding
-        review_embs = torch.zeros(batch_size, self.max_reviews, self.emb_dim)
-        
+        review_embs = torch.zeros(batch_size, self.max_reviews, self.emb_dim, device=self.review_embeddings.device)
+        step_review_embs = torch.zeros(batch_size, seq_len, self.emb_dim, device=self.review_embeddings.device)
+        step_review_mask = torch.zeros(batch_size, seq_len, dtype=torch.bool, device=self.review_embeddings.device)
+
         for i in range(batch_size):
             review_indices = result['review_indices'][i]
             mask = result['review_mask'][i]
-            
+
             valid_indices = review_indices[mask]
             if len(valid_indices) > 0:
                 review_embs[i, :len(valid_indices)] = self.review_embeddings[valid_indices]
-        
+
+            if self.review_item_ids is not None:
+                history_seq = result['history_seqs'][i]
+                review_item_ids = self.review_item_ids[valid_indices]
+                selected_review_embs = self.review_embeddings[valid_indices]
+
+                # Vectorized: find matching positions in history for each review
+                # review_item_ids: [num_valid_reviews]
+                # history_seq: [seq_len], item IDs
+                if len(valid_indices) > 0:
+                    # Create a lookup: for each item ID in history, which positions have that item
+                    # result: [num_valid_reviews, seq_len] bool - True where review item matches history item
+                    matches = review_item_ids.unsqueeze(1) == history_seq.unsqueeze(0)
+                    # matches: [num_valid_reviews, seq_len]
+                    if matches.any():
+                        # For each position in history, average all reviews for that item
+                        # step_review_embs[i]: [seq_len, emb_dim]
+                        # matches.T: [seq_len, num_valid_reviews]
+                        # selected_review_embs: [num_valid_reviews, emb_dim]
+                        # Weighted sum over reviews: sum of reviews that match each position
+                        review_counts = matches.sum(dim=0).float().clamp(min=1)  # [seq_len]
+                        matched_embs = matches.T.float() @ selected_review_embs  # [seq_len, emb_dim]
+                        step_review_embs[i] = matched_embs / review_counts.unsqueeze(1)
+                        step_review_mask[i] = matches.any(dim=0)
+
         result['review_embeddings'] = review_embs
-        
+        result['step_review_embeddings'] = step_review_embs
+        result['step_review_mask'] = step_review_mask
+
         return result

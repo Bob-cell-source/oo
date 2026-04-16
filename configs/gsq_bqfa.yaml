@@ -1,0 +1,75 @@
+# GSQ-BQFA recommendation config
+
+data:
+  raw_dir: "data"
+  processed_dir: "data/processed/beauty"
+  output_dir: "outputs/gsq_bqfa"
+  interactions_file: "reviews_Office_Products.json"
+  meta_file: "meta_Office_Products.json"
+  min_rating: 0
+  k_core: 5
+  max_len: 20
+  review_strategy: "interaction_only"
+
+embedding:
+  model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  batch_size: 64
+  max_text_length: 256
+  device: "cuda"
+
+vq:
+  checkpoint_dir: "outputs/vq"
+  num_facets: 4
+  codebook_size: 256
+  code_dim: 64
+  encoder_hidden: [512, 512]
+  decoder_hidden: [512, 512]
+  commitment_weight: 0.25
+  use_ema: true
+  ema_decay: 0.99
+  epochs: 100
+  batch_size: 256
+  lr: 0.001
+  weight_decay: 0.0001
+
+model:
+  variant: "gsq_bqfa"
+  d_model: 128
+  sasrec_layers: 2
+  sasrec_heads: 2
+  dropout: 0.2
+  num_queries: 4
+  semantic_score: "gated"
+  semantic_alpha: 1.0
+  lambda_fusion: 0.2
+  use_learned_gate: true
+  lambda_align: 0.0
+  lambda_div: 0.0
+  lambda_global: 0.02
+  lambda_slot: 0.02
+  tau: 0.07
+
+training:
+  epochs: 50
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.0
+  grad_clip: 1.0
+  num_negatives: 100
+  patience: 10
+  min_delta: 0.0001
+  use_amp: false
+  log_interval: 100
+  eval_interval: 1
+
+evaluation:
+  mode: "sampled"
+  num_neg_samples: 99
+  exclude_history_in_full_ranking: true
+  rerank_topk: 200
+  full_chunk_size: 128
+  topk: [10, 20]
+
+seed: 42
+device: "cuda"
+num_workers: 4
